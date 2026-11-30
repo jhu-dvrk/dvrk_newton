@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Load a materialized dVRK model and build name-based NVIDIA Newton mappings."""
 
 from __future__ import annotations

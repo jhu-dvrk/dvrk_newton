@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """NVIDIA Newton physics and kinematics runtime for dVRK robots."""
 
 from __future__ import annotations

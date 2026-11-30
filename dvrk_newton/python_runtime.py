@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Runtime selection of the Python interpreter used for NVIDIA Newton."""
 
 from __future__ import annotations

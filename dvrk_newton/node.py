@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """ROS 2 CRTK node for the NVIDIA Newton physics backend."""
 
 from __future__ import annotations

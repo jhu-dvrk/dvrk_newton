@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 # Backend settings for the OpenXR patient-cart example in NVIDIA Newton.
 device: cuda:0
 headless: false

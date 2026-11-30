@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Start the NVIDIA Newton patient cart and the optional Quest/OpenXR console."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Newton dependency boundary and backend bootstrap helpers."""
 
 from __future__ import annotations

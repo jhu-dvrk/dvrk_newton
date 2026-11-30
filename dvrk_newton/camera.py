@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """ECM optical camera raytraced rendering in NVIDIA Newton using Warp."""
 
 from __future__ import annotations

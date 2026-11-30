@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Resolve robot and simulator configuration for the NVIDIA Newton backend."""
 
 from __future__ import annotations

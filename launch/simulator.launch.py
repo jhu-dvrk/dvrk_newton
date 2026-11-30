@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Start configured dVRK robots in NVIDIA Newton using the configured Python interpreter."""
 
 from pathlib import Path
