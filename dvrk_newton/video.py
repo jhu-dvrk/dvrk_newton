@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Low-latency GStreamer Unix-FD video output backed by Linux memfd buffers."""
 
 from __future__ import annotations

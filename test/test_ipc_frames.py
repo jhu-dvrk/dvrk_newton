@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Newton resolves targets from authoritative completed scenes, independent of ROS."""
 
 from dataclasses import replace

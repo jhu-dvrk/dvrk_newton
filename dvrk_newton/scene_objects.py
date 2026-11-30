@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Load backend-neutral scene objects into an NVIDIA Newton world."""
 
 from __future__ import annotations

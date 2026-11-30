@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 set -euo pipefail
 
 # Bootstrap a dedicated Python virtualenv for NVIDIA Newton with Warp/CUDA support.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Runtime options for the newton backend."""
 
 from dataclasses import dataclass

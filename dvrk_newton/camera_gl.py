@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Offscreen OpenGL ECM camera rendering through Newton's ViewerGL."""
 
 from __future__ import annotations

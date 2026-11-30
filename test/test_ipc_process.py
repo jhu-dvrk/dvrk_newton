@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Run the actual IPC worker loop in a fresh interpreter with a small backend."""
 
 import time

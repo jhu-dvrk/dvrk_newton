@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Initialize a Newton scene inside the shared IPC simulation worker."""
 
 from dvrk_simulator_base.command_mailbox import CommandMailboxes

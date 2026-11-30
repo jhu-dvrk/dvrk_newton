@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Unit tests for dvrk_newton scene object loading and asset resolution."""
 
 import pytest

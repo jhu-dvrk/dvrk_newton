@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Scene-based ROS frontend for a separate NVIDIA Newton simulation process."""
 
 from dvrk_simulator_base.frontend import parse_command_line, simulator_main

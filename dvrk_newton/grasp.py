@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Contact-qualified grasping for kinematic PSM robots in NVIDIA Newton."""
 
 from __future__ import annotations

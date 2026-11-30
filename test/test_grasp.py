@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Unit and integration tests for dvrk_newton grasping and physics dynamics."""
 
 import numpy as np

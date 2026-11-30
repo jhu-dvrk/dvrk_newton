@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 from pathlib import Path
 
 from setuptools import find_packages, setup
@@ -9,7 +11,7 @@ script_files = ["scripts/simulator.py", "scripts/bootstrap_venv.sh"]
 
 data_files = [
     ("share/ament_index/resource_index/packages", [f"resource/{package_name}"]),
-    (f"share/{package_name}", ["package.xml", "requirements.txt"]),
+    (f"share/{package_name}", ["package.xml", "LICENSE", "requirements.txt"]),
     (f"share/{package_name}/share", ["share/newton.yaml"]),
     (f"share/{package_name}/launch", [
         "launch/simulator.launch.py",
@@ -32,7 +34,7 @@ setup(
     maintainer="Anton Deguet",
     maintainer_email="anton.deguet@jhu.edu",
     description="NVIDIA Newton backend for the common dVRK simulator runtime.",
-    license="Apache-2.0",
+    license="MIT",
     entry_points={
         "console_scripts": [
             "simulator_node = dvrk_newton.node:main",

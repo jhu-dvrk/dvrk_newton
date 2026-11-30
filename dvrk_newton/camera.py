@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """ECM optical camera options and Warp raytraced rendering in Newton."""
 
 from __future__ import annotations

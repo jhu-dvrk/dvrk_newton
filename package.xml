@@ -1,11 +1,13 @@
 <?xml version="1.0"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Johns Hopkins University -->
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>dvrk_newton</name>
   <version>0.1.0</version>
   <description>NVIDIA Newton physics backend for the dVRK simulator runtime.</description>
   <maintainer email="anton.deguet@jhu.edu">Anton Deguet</maintainer>
-  <license>Apache-2.0</license>
+  <license>MIT</license>
 
   <exec_depend>crtk_msgs</exec_depend>
   <exec_depend>diagnostic_msgs</exec_depend>

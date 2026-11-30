@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Check the shared grasp offset against real Newton two-jaw contacts on CPU."""
 
 from types import SimpleNamespace

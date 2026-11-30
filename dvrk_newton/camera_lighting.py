@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Lights mounted above and below the ECM optical center."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Johns Hopkins University
 """Latest-state camera rendering on a worker thread with an independent model."""
 
 from __future__ import annotations
