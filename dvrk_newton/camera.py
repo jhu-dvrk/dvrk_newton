@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Johns Hopkins University
-"""ECM optical camera raytraced rendering in NVIDIA Newton using Warp."""
+"""ECM optical camera options and Warp raytraced rendering in Newton."""
 
 from __future__ import annotations
 
@@ -13,13 +13,14 @@ import numpy as np
 
 from dvrk_simulator_base.rotations import rotation_to_quaternion_xyzw
 from dvrk_simulator_base.types import Pose
+from dvrk_simulator_base.video import VideoFrame
 
 from .backend import load_newton
+from .camera_lighting import endoscope_light_positions
 
 
 @dataclass(frozen=True)
 class CameraOptions:
-    enabled: bool = True
     mode: str = "stereo"
     socket_path: str | Path = "@dvrk:newton:stereo_source"
     width: int = 1280
@@ -29,12 +30,19 @@ class CameraOptions:
     near_m: float = 0.005
     far_m: float = 10.0
     baseline_m: float = 0.006
+    renderer: str = "warp_raytrace"
+    endoscope_lights: bool = True
 
     def __post_init__(self) -> None:
         mode = str(self.mode).lower()
+        renderer = str(self.renderer).lower()
         socket_reference = str(self.socket_path)
         if mode not in {"mono", "stereo"}:
             raise ValueError("camera mode must be 'mono' or 'stereo'")
+        if renderer not in {"warp_raytrace", "opengl"}:
+            raise ValueError("camera renderer must be 'warp_raytrace' or 'opengl'")
+        if not isinstance(self.endoscope_lights, bool):
+            raise ValueError("camera endoscope_lights must be a boolean")
         if socket_reference.startswith("@dvrk:"):
             if len(socket_reference.split(":")) != 3:
                 raise ValueError(
@@ -58,6 +66,7 @@ class CameraOptions:
         if not np.isfinite(self.baseline_m) or self.baseline_m <= 0.0:
             raise ValueError("camera baseline must be finite and positive")
         object.__setattr__(self, "mode", mode)
+        object.__setattr__(self, "renderer", renderer)
         object.__setattr__(self, "socket_path", path)
 
     @property
@@ -80,7 +89,6 @@ class CameraOptions:
             f"@dvrk:newton:{camera.mode}_source",
         )
         return cls(
-            enabled=True,
             mode=camera.mode,
             socket_path=socket_path,
             width=int(settings.get("width", 1280)),
@@ -90,14 +98,12 @@ class CameraOptions:
             near_m=float(settings.get("near_clip_m", 0.005)),
             far_m=float(settings.get("far_clip_m", 10.0)),
             baseline_m=float(settings.get("baseline_m", 0.006)),
+            renderer=str(settings.get("renderer", "warp_raytrace")),
+            endoscope_lights=settings.get("endoscope_lights", True),
         )
 
 
-@dataclass(frozen=True)
-class VideoFrame:
-    rgba: np.ndarray
-    simulation_time: float
-    sequence: int
+
 
 
 class NewtonCameraRenderer:
@@ -110,6 +116,18 @@ class NewtonCameraRenderer:
         self.model = model
 
         self.sensor = self.newton.sensors.SensorTiledCamera(model)
+        if options.endoscope_lights:
+            # Newton 1.6 exposes only a default directional-light helper. Its
+            # render context supports arrays of local spotlights internally.
+            context = self.sensor._SensorTiledCamera__render_context
+            light_type = self.newton.sensors.SensorTiledCamera.RenderLightType.SPOTLIGHT
+            context.lights_active = self.wp.array([True, True], dtype=self.wp.bool, device=self.device)
+            context.lights_type = self.wp.array([light_type, light_type], dtype=self.wp.int32, device=self.device)
+            context.lights_cast_shadow = self.wp.array([False, False], dtype=self.wp.bool, device=self.device)
+            self._light_positions = self.wp.zeros(2, dtype=self.wp.vec3f, device=self.device)
+            self._light_directions = self.wp.zeros(2, dtype=self.wp.vec3f, device=self.device)
+            context.lights_position = self._light_positions
+            context.lights_orientation = self._light_directions
         self.camera_count = 2 if options.mode == "stereo" else 1
         fov_rad = math.radians(options.horizontal_fov_degrees)
 
@@ -134,16 +152,20 @@ class NewtonCameraRenderer:
         )
         self.sequence = 0
 
+    def start(self) -> None:
+        """The raytracer is initialized when this renderer is constructed."""
+
+    def close(self) -> None:
+        """Release resources when the worker drops this renderer."""
+
     def render(self, state: Any, optical_pose: Pose, simulation_time: float) -> VideoFrame:
         """Render a mono or stereo frame at the given ECM optical pose."""
         pos = optical_pose.position
         # ECM optical frame conventions:
-        # column 0 is forward (+X along endoscope)
-        # column 1 is left (+Y)
-        # column 2 is up (+Z)
-        forward = optical_pose.orientation[:, 0]
-        left = optical_pose.orientation[:, 1]
-        up = optical_pose.orientation[:, 2]
+        # +X right, +Y down, +Z forward (ROS optical).
+        forward = optical_pose.orientation[:, 2]
+        left = -optical_pose.orientation[:, 0]
+        up = -optical_pose.orientation[:, 1]
         right = -left
 
         # In camera coordinates for pinhole raytracing (OpenGL convention):
@@ -162,6 +184,10 @@ class NewtonCameraRenderer:
             left_cam = self.wp.transform(self.wp.vec3(*left_pos), quat)
             right_cam = self.wp.transform(self.wp.vec3(*right_pos), quat)
             cam_xforms = self.wp.array([[left_cam], [right_cam]], dtype=self.wp.transform, device=self.device)
+
+        if self.options.endoscope_lights:
+            self._light_positions.assign(endoscope_light_positions(optical_pose))
+            self._light_directions.assign(np.asarray([forward, forward], dtype=np.float32))
 
         self.model.bvh_refit_shapes(state)
         self.sensor.update(state, cam_xforms, self.rays, color_image=self.color_output)

@@ -9,8 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable
 import xml.etree.ElementTree as ET
 
-import numpy as np
-
+from dvrk_simulator_base.urdf_chain import extract_mimic_joints
 from .errors import NewtonBackendError
 
 
@@ -52,6 +51,7 @@ def add_robot_to_builder(
     *,
     base_position: Iterable[float] = (0.0, 0.0, 0.0),
     base_orientation_xyzw: Iterable[float] = (0.0, 0.0, 0.0, 1.0),
+    enable_self_collisions: bool = False,
 ) -> None:
     """Add a robot URDF into a Newton ModelBuilder."""
     import warp as wp
@@ -69,6 +69,7 @@ def add_robot_to_builder(
         xform=xform,
         floating=False,
         collapse_fixed_joints=False,
+        enable_self_collisions=enable_self_collisions,
     )
 
 
@@ -161,34 +162,28 @@ def build_robot_mapping(
         jaw_q_idx = joint_q_indices[f"{robot_name}_jaw"]
 
     # Parse mimic joints from URDF
-    mimic_joints: list[MimicJoint] = []
     try:
-        root = ET.parse(path).getroot()
-    except ET.ParseError as error:
-        raise NewtonBackendError(f"materialized URDF is invalid XML: {error}") from error
+        parsed_mimics = extract_mimic_joints(path, error_cls=NewtonBackendError)
+    except NewtonBackendError:
+        raise
+    except Exception as error:
+        raise NewtonBackendError(f"materialized URDF is invalid: {error}") from error
 
-    for joint_element in root.findall("joint"):
-        mimic = joint_element.find("mimic")
-        if mimic is None:
-            continue
-        j_name = joint_element.attrib.get("name", "")
-        src_name = mimic.attrib.get("joint", "")
-
-        j_key = f"{prefix}{j_name}" if f"{prefix}{j_name}" in joint_indices else j_name
-        src_key = f"{prefix}{src_name}" if f"{prefix}{src_name}" in joint_indices else src_name
+    mimic_joints: list[MimicJoint] = []
+    for m in parsed_mimics:
+        j_key = f"{prefix}{m.joint_name}" if f"{prefix}{m.joint_name}" in joint_indices else m.joint_name
+        src_key = f"{prefix}{m.source_joint_name}" if f"{prefix}{m.source_joint_name}" in joint_indices else m.source_joint_name
 
         if j_key in joint_indices and src_key in joint_indices:
             j_idx = joint_indices[j_key]
             src_idx = joint_indices[src_key]
             if j_key in joint_q_indices and src_key in joint_q_indices:
-                multiplier = float(mimic.attrib.get("multiplier", "1.0"))
-                offset = float(mimic.attrib.get("offset", "0.0"))
                 mimic_joints.append(
                     MimicJoint(
-                        joint_name=j_name,
-                        source_joint_name=src_name,
-                        multiplier=multiplier,
-                        offset=offset,
+                        joint_name=m.joint_name,
+                        source_joint_name=m.source_joint_name,
+                        multiplier=m.multiplier,
+                        offset=m.offset,
                         joint_index=j_idx,
                         source_joint_index=src_idx,
                         q_index=joint_q_indices[j_key],
@@ -202,13 +197,10 @@ def build_robot_mapping(
         f"{prefix}{robot_name}_tool_tip_link",
         f"{robot_name}_tool_tip",
         f"{prefix}tool_tip_link",
-        tool_frame,
+        f"{robot_name}_tip_link" if robot_name == "ECM" else tool_frame,
         f"{tool_frame}_link" if tool_frame else None,
         f"{robot_name}_tip_link",
         f"{prefix}{robot_name}_tip_link",
-        f"{robot_name}_endoscope_frame_link",
-        f"{prefix}{robot_name}_endoscope_frame_link",
-        f"{robot_name}_endoscope_link",
     )
     tool_link_idx: int | None = None
     for cand in candidates:

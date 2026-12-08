@@ -4,27 +4,24 @@
 set -euo pipefail
 
 # Bootstrap a dedicated Python virtualenv for NVIDIA Newton with Warp/CUDA support.
-WORKSPACE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-VENV_DIR="${WORKSPACE_ROOT}/.venv-newton"
-PYTHON="${PYTHON:-python3}"
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 
-echo "Bootstrapping Newton virtual environment at: ${VENV_DIR}"
-if [ ! -d "${VENV_DIR}" ]; then
-    "${PYTHON}" -m venv --system-site-packages "${VENV_DIR}"
+BASE_BOOTSTRAP="${SCRIPT_DIR}/../../dvrk_simulator_base/scripts/bootstrap_venv.sh"
+if [[ ! -f "${BASE_BOOTSTRAP}" ]]; then
+    BASE_PREFIX="$(ros2 pkg prefix dvrk_simulator_base 2>/dev/null || true)"
+    if [[ -n "${BASE_PREFIX}" && -f "${BASE_PREFIX}/share/dvrk_simulator_base/scripts/bootstrap_venv.sh" ]]; then
+        BASE_BOOTSTRAP="${BASE_PREFIX}/share/dvrk_simulator_base/scripts/bootstrap_venv.sh"
+    fi
 fi
 
-"${VENV_DIR}/bin/pip" install --upgrade pip
-"${VENV_DIR}/bin/pip" install \
-    "newton==1.6.0" \
-    "warp-lang>=1.17.0" \
-    "numpy" \
-    "scipy" \
-    "trimesh" \
-    "pycollada" \
-    "pyglet>=2.0" \
-    "pillow" \
-    "imgui-bundle" \
-    "PyYAML"
+if [[ ! -f "${BASE_BOOTSTRAP}" ]]; then
+    echo "error: bootstrap_venv.sh from dvrk_simulator_base not found" >&2
+    exit 2
+fi
 
-echo "Newton environment bootstrapped successfully."
-echo "Test with: ${VENV_DIR}/bin/python3 -c 'import newton; print(\"Newton ready!\")'"
+exec "${BASE_BOOTSTRAP}" \
+    ".venv-newton" \
+    "${SCRIPT_DIR}/../requirements.txt" \
+    "NVIDIA Newton" \
+    "-c 'import newton; print(\"Newton ready!\")'" \
+    "$@"
